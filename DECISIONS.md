@@ -1,0 +1,9 @@
+# DECISIONS.md
+
+## Stack
+- **Next.js (TypeScript) on Vercel.** One repo for the web app and API routes; deploys on every push to `main`, preview deploys for pull requests. Revisit if: we need long-running background jobs Vercel's limits can't handle.
+- **Supabase (Postgres + Auth + row-level security).** The business rule lives in the database as a trigger on `follow_ups`, and the two roles are RLS policies, so the app, the MCP server and raw SQL all hit the same rule. Free tier covers this size. Revisit if: leadership approves Notion as the only source of truth and we can drop our own lead table.
+- **Notion as a later adapter, not the database.** Leadership hasn't approved connecting to the CRM yet, and real data needs written consent. We build against demo leads and keep Notion sync behind one module. Revisit if: leadership approves the connection and consent naming our hosts.
+- **Demo only, outbox only.** The class build uses made-up leads and never connects to the company's systems. "Sending" a follow-up writes the finished text and email to `follow_ups`, which the Outbox page shows; nothing leaves the app, so there are no texting or email services, keys or costs. Revisit if: leadership approves a real pilot, picks a texting service and completes business-texting registration.
+- **MCP server in TypeScript (official MCP SDK), two tools: `log_call` and `send_follow_up`.** It calls Supabase as the signed-in caller, so it can't skip the rule or the roles. Revisit if: an AI client needs read tools (for example, list today's leads).
+- **Tests: Vitest, running the real migration against a throwaway local Postgres with a small stand-in for Supabase's `auth` schema, written before the trigger.** It tests the rule and the roles as the `authenticated` user, the same way Supabase runs queries, without needing Docker. Revisit if: the tests get slow enough that people stop running them before pushing.
