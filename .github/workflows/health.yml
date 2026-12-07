@@ -1,0 +1,24 @@
+# Alert: checks the live /health page every 30 minutes. If it is down, this run fails
+# and GitHub emails the repository owner about the failed workflow.
+# Set the repository variable HEALTH_URL (Settings > Secrets and variables > Actions > Variables),
+# e.g. https://your-app.vercel.app/health
+name: Health check
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the live app
+        env:
+          HEALTH_URL: ${{ vars.HEALTH_URL }}
+        run: |
+          if [ -z "$HEALTH_URL" ]; then
+            echo "HEALTH_URL is not set yet; skipping."
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 15 "$HEALTH_URL"

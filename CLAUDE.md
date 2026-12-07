@@ -14,6 +14,7 @@ Read SPEC.md and DECISIONS.md before any change. SPEC.md is the source of truth;
 
 ## Commands
 - `npm run dev`: local app
-- `npm test`: unit tests
-- `npm run test:db`: rule and role tests against local Supabase
-- `npm run mcp`: start the MCP server locally
+- `npm test`: all tests (starts a throwaway local Postgres, runs the migration, tests the rule and roles)
+- `npm run test:db`: just the database tests
+- `npm run build`: production build (needs the two NEXT_PUBLIC_SUPABASE_* variables)
+- The MCP server is part of the app at `/api/mcp`; `npm run dev` serves it locally

@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-};
+// Every page shows signed-in data, so nothing is cached between users.
+// Cache Components is off on purpose (see DECISIONS.md).
+const nextConfig: NextConfig = {};
 
 export default nextConfig;
