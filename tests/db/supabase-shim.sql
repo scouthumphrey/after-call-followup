@@ -2,11 +2,13 @@
 -- the anon/authenticated/service_role roles, auth.users and auth.uid().
 -- Never run this against the real Supabase project.
 
+-- Roles are shared by every test database, and test files run in parallel, so two files can
+-- try to create the same role at the same moment. Treat "already exists" as success.
 do $$
 begin
-  if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
-  if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
-  if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin bypassrls; end if;
+  begin create role anon nologin; exception when duplicate_object or unique_violation then null; end;
+  begin create role authenticated nologin; exception when duplicate_object or unique_violation then null; end;
+  begin create role service_role nologin bypassrls; exception when duplicate_object or unique_violation then null; end;
 end $$;
 
 create schema if not exists auth;
