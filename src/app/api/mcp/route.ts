@@ -85,9 +85,12 @@ const handler = createMcpHandler(
           const l = found.lead;
           const call = await logCall(a.sb, { leadId: l.id, outcome, reason });
           const after = (await a.sb.from("leads").select("status").eq("id", l.id).single()).data?.status as string;
-          const next = FOLLOW_UP_OUTCOMES.includes(outcome)
-            ? "A follow-up can be sent with send_follow_up."
-            : "No follow-up is sent for this outcome.";
+          const open = after === "new" || after === "in_progress";
+          const next = !FOLLOW_UP_OUTCOMES.includes(outcome)
+            ? "No follow-up is sent for this outcome."
+            : open
+              ? "A follow-up can be sent with send_follow_up."
+              : `No follow-up can be sent: the lead is ${STATUS_LABEL[after]?.toLowerCase() ?? after}.`;
           return ok(
             `Logged call #${call.attempt_number} to ${l.first_name} ${l.last_name} (${l.company}) as "${OUTCOME_LABEL[outcome]}". ` +
               `Lead is now ${STATUS_LABEL[after] ?? after}. ${next}`,
