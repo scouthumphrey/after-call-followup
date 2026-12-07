@@ -2,7 +2,9 @@
 
 After a cold call, the caller answers "Did they answer? What happened?" and the app logs the call and writes the personalized follow-up text and email to an outbox, all in one step. The database refuses any follow-up to a lead who booked, opted out, or already got three. Demo data only: nothing is ever texted or emailed.
 
-Built for the BYU AI in Business Product Build project (team LaMont). See [SPEC.md](SPEC.md), [DECISIONS.md](DECISIONS.md) and [CLAUDE.md](CLAUDE.md).
+**Live:** https://after-call-followup.vercel.app · health check: https://after-call-followup.vercel.app/health
+
+Built for the BYU AI in Business Product Build project (team LaMont: Scout Humphrey, Joshua Davis, Joshua Hamblin). See [SPEC.md](SPEC.md), [DECISIONS.md](DECISIONS.md) and [CLAUDE.md](CLAUDE.md).
 
 ## Run the tests
 
@@ -15,7 +17,7 @@ npm test        # starts a throwaway Postgres, runs the migration, tests the rul
 
 ## Set up Supabase (once)
 
-1. SQL Editor: run `supabase/migrations/20261207000000_init.sql`, then `supabase/seed.sql`.
+1. SQL Editor: run `supabase/migrations/20261207000000_init.sql`, then `supabase/seed.sql`, then (for the video) `supabase/demo-leads-video.sql`.
 2. Authentication, Users, Add user: create `caller@demo.test` and `boss@demo.test` (Auto Confirm on).
 3. Make the boss leadership:
    ```sql
