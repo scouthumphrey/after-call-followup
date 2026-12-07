@@ -21,4 +21,7 @@ jobs:
             echo "HEALTH_URL is not set yet; skipping."
             exit 0
           fi
-          curl --fail --silent --show-error --max-time 15 "$HEALTH_URL"
+          # Must answer 200 with "ok":true. A redirect (e.g. to /login) or any other page counts as down.
+          body=$(curl --fail --silent --show-error --max-time 15 --max-redirs 0 "$HEALTH_URL") || { echo "Health check request failed"; exit 1; }
+          echo "$body"
+          echo "$body" | grep -q '"ok":true' || { echo "Health check did not answer ok:true"; exit 1; }
