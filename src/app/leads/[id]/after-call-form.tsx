@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { logCallAction, type FormState } from "../../actions";
 import { FOLLOW_UP_OUTCOMES, OUTCOME_LABEL, render, type Outcome } from "@/lib/followup";
 
@@ -35,7 +35,14 @@ export function AfterCallForm({ leadId, firstName, canFollowUp, blockedReason, t
   const followUpOutcome = outcome !== null && FOLLOW_UP_OUTCOMES.includes(outcome);
 
   return (
-    <form action={action}>
+    <form
+      onSubmit={(e) => {
+        // Submit without React's automatic form reset, so a refused save keeps the caller's choices on screen.
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => action(fd));
+      }}
+    >
       <input type="hidden" name="leadId" value={leadId} />
 
       <label>Did they answer?</label>
