@@ -44,3 +44,22 @@ Then `npm run dev` and open http://localhost:3000.
 | `/outbox` | callers, leadership | Every follow-up the app "sent" |
 | `/templates` | read: everyone signed in; edit: leadership | Text and email templates |
 | `/health` | anyone | `{"ok": true}` when the app can reach Supabase |
+
+## MCP server
+
+`/api/mcp` (Streamable HTTP) with two tools:
+
+| Tool | Who may call it | What it does |
+| --- | --- | --- |
+| `log_call(lead, outcome, reason?)` | the MCP's account, if its role is caller or leadership | Adds a call to the lead's history |
+| `send_follow_up(lead)` | same | Writes the text and email for the lead's latest call to the outbox; the database refuses booked, not-interested, do-not-contact and over-limit leads |
+
+It needs these environment variables (Vercel: Settings > Environment Variables):
+
+```
+MCP_PASSWORD=a long random string        # the server's own password
+MCP_USER_EMAIL=caller@demo.test          # the one account the MCP acts as
+MCP_USER_PASSWORD=that account's password
+```
+
+Clients send the password as `Authorization: Bearer <MCP_PASSWORD>`, or, for clients that only take a URL (like a claude.ai custom connector), as `https://your-app.vercel.app/api/mcp?key=<MCP_PASSWORD>`.

@@ -24,7 +24,7 @@ A follow-up can only be recorded for a lead whose status is `new` or `in_progres
 2. **One-click follow-up.** For `no_answer`, `voicemail` or `unclear`, one button sends the text and the email from the current templates with the lead's first name filled in. Shows a preview first. For `booked` and `not_interested`, no follow-up is offered.
 3. **Append-only call history.** Every call becomes a new `calls` row with the next attempt number. Status updates: `booked` → booked (handed to a closer), `not_interested` → not_interested, third attempt with no booking → filtered_out.
 4. **Roles.** As listed above, enforced by database permissions (row-level security), not only by hiding buttons.
-5. **MCP server with two tools.** `log_call(lead_id, answered, outcome, reason?)` and `send_follow_up(lead_id)`. They act as the logged-in caller and obey the same rule and roles; a refused action returns the database's error.
+5. **MCP server with two tools.** `log_call(lead, outcome, reason?)` and `send_follow_up(lead)`, where `lead` is an id or a name or company (answered is worked out from the outcome). The server needs its own password, acts as one demo account set in environment variables, checks that account's role in the database before acting, and obeys the same rule; a refused action returns the database's error.
 
 ## How I'd know it works (Done means)
 - [ ] A caller logs a no-answer call and sends a follow-up: one `calls` row and one text + one email in `follow_ups`, each starting "Hi {first name}" with the lead's real first name.
