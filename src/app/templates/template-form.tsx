@@ -11,16 +11,15 @@ export function TemplateForm(props: { channel: string; subject: string | null; b
       {props.channel === "email" && (
         <>
           <label htmlFor={`subject-${props.channel}`}>Subject</label>
-          <input id={`subject-${props.channel}`} name="subject" type="text" defaultValue={props.subject ?? ""} readOnly={!props.canEdit} />
+          <input id={`subject-${props.channel}`} name="subject" type="text" defaultValue={props.subject ?? ""} />
         </>
       )}
       <label htmlFor={`body-${props.channel}`}>Message</label>
-      <textarea id={`body-${props.channel}`} name="body" defaultValue={props.body} readOnly={!props.canEdit} />
-      {props.canEdit && (
-        <div className="row">
-          <button disabled={pending}>{pending ? "Saving…" : "Save"}</button>
-        </div>
-      )}
+      <textarea id={`body-${props.channel}`} name="body" defaultValue={props.body} />
+      <div className="row">
+        <button disabled={pending}>{pending ? "Saving…" : "Save"}</button>
+        {!props.canEdit && <span className="muted small">Callers can try, but the database only lets leadership save.</span>}
+      </div>
       {state?.ok && <p className="notice ok">{state.ok}</p>}
       {state?.error && <p className="notice err">{state.error}</p>}
     </form>

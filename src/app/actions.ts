@@ -83,7 +83,7 @@ export async function saveTemplate(_: FormState, form: FormData): Promise<FormSt
     if (error.message.includes("body_has_first_name")) return { error: "The template must include {first_name}." };
     return { error: explain(error.message) };
   }
-  if (!data?.length) return { error: "Only leadership can edit templates." };
+  if (!data?.length) return { error: "Refused by the database: only leadership can edit templates (row-level security). Nothing was changed." };
   revalidatePath("/templates");
   return { ok: "Saved." };
 }

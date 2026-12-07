@@ -15,7 +15,7 @@ export default async function TemplatesPage() {
       <h1>Templates</h1>
       <p className="sub">
         {"{first_name}"} is replaced with the lead&apos;s first name.{" "}
-        {isLeadership ? "You're leadership, so you can edit these." : "Only leadership can edit these."}
+        {isLeadership ? "You're leadership, so you can edit these." : "Only leadership can save changes."}
       </p>
       <div className="grid">
         {(data ?? []).map((t) => (
