@@ -20,18 +20,22 @@ export function AfterCallForm({ leadId, firstName, canFollowUp, blockedReason, t
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [send, setSend] = useState(true);
 
+  // Clear the choices only after a successful save, so a refusal keeps what the caller picked.
+  const [seen, setSeen] = useState(state);
+  if (state !== seen) {
+    setSeen(state);
+    if (state?.ok) {
+      setAnswered(null);
+      setOutcome(null);
+      setSend(true);
+    }
+  }
+
   const options: Outcome[] = answered === "no" ? ["no_answer", "voicemail"] : ["booked", "not_interested", "unclear"];
   const followUpOutcome = outcome !== null && FOLLOW_UP_OUTCOMES.includes(outcome);
 
   return (
-    <form
-      action={(fd) => {
-        action(fd);
-        setAnswered(null);
-        setOutcome(null);
-        setSend(true);
-      }}
-    >
+    <form action={action}>
       <input type="hidden" name="leadId" value={leadId} />
 
       <label>Did they answer?</label>
