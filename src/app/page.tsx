@@ -1,69 +1,78 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getMe } from "@/lib/supabase/server";
+import { STATUS_LABEL, type Lead } from "@/lib/followup";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function LeadsPage() {
+  const { supabase, me } = await getMe();
+  if (!me) redirect("/login");
+
+  const [{ data: leads, error }, { data: calls }, { data: followUps }] = await Promise.all([
+    supabase.from("leads").select("*").order("id"),
+    supabase.from("calls").select("lead_id, called_at, outcome").order("id", { ascending: false }),
+    supabase.from("follow_ups").select("lead_id, call_id"),
+  ]);
+
+  const lastCall = new Map<number, { called_at: string; outcome: string }>();
+  for (const c of calls ?? []) if (!lastCall.has(c.lead_id)) lastCall.set(c.lead_id, c);
+  const attempts = new Map<number, Set<number>>();
+  for (const f of followUps ?? []) {
+    if (!attempts.has(f.lead_id)) attempts.set(f.lead_id, new Set());
+    attempts.get(f.lead_id)!.add(f.call_id);
+  }
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <>
+      <h1>Leads</h1>
+      <p className="sub">Open a lead after you hang up to log the call and send the follow-up.</p>
+      {error && <p className="notice err">{error.message}</p>}
+      {me.role === null && (
+        <p className="notice err">Your account has no role yet, so the database shows you nothing. Ask leadership to add you.</p>
+      )}
+      <div className="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Lead</th>
+              <th>Company</th>
+              <th>Status</th>
+              <th>Follow-ups</th>
+              <th>Last call</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(leads as Lead[] | null)?.map((l) => {
+              const last = lastCall.get(l.id);
+              return (
+                <tr key={l.id}>
+                  <td>
+                    <Link href={`/leads/${l.id}`}>
+                      {l.first_name} {l.last_name}
+                    </Link>
+                  </td>
+                  <td>{l.company}</td>
+                  <td>
+                    <span className={`chip ${l.status}`}>{STATUS_LABEL[l.status] ?? l.status}</span>
+                  </td>
+                  <td>{attempts.get(l.id)?.size ?? 0} of 3</td>
+                  <td className="muted small">
+                    {last ? `${new Date(last.called_at).toLocaleString("en-US", { timeZone: "America/Denver", dateStyle: "short", timeStyle: "short" })}` : "Not called yet"}
+                  </td>
+                </tr>
+              );
+            })}
+            {leads?.length === 0 && (
+              <tr>
+                <td colSpan={5} className="muted">
+                  No leads yet. Run supabase/seed.sql to load the demo leads.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
